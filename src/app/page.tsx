@@ -1,6 +1,37 @@
+'use client'
+
 import Image from "next/image";
+import { useAuthStore } from '@/lib/store/auth-store'
+import { authAPI } from '@/lib/api/auth-api'
+import { useAPI } from '@/lib/hooks/use-api'
 
 export default function Home() {
+  const { user, isAuthenticated, userConfig, login, logout, updateUserConfig } = useAuthStore()
+  const { apiCall } = useAPI()
+
+  const handleLogin = async () => {
+    try {
+      await authAPI.login({
+        email: 'user@example.com',
+        password: 'password'
+      })
+    } catch (error) {
+      console.error('Login failed:', error)
+    }
+  }
+
+  const handleThemeChange = (theme: 'light' | 'dark' | 'system') => {
+    updateUserConfig({ theme })
+  }
+
+  const fetchUserData = async () => {
+    const response = await apiCall('/api/user/profile')
+    if (response.ok) {
+      const userData = await response.json()
+      // Handle user data
+    }
+  }
+
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
